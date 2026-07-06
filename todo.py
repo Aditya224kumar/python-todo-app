@@ -1,3 +1,34 @@
+import json
+
+def get_task_number():
+     try:
+         number=int(input("Enter task number:"))
+     except ValueError:
+                    print("Please enter a valid number.")
+                    return
+     return number
+
+def display_tasks(tasks):
+     for index, item in enumerate(tasks, start=1):
+            status = "✅" if item["completed"] else "❌"
+            print(f"{index}. {item['task']} {status}")
+
+def load_task():
+     
+
+    try:
+
+        with open("data.json","r") as f:
+         loaded_data=json.load(f)
+         return loaded_data
+    except (FileNotFoundError,json.JSONDecodeError):
+               print("No valid data file found. Starting with an empty task list.")
+               return []
+     
+
+def save_task(tasks):
+     with open("data.json","w") as f:
+          json.dump(tasks, f, indent=4)          
 def show_menu():
      print("====== TODO APP ======")
      
@@ -11,33 +42,35 @@ def show_menu():
                       """)
      
 def add_task(tasks):
-    task_name = input("Enter your task to add: ")
-    tasks.append({"task": task_name,
+    while True:
+          task_name = input("Enter your task to add: ").strip()
+          if task_name == "":
+               print("Enter a valid name dont leave it empty!")
+               continue
+          tasks.append({"task": task_name,
                   "completed": False})
-    print(f"Task Added: {task_name}")
+          print(f"Task Added: {task_name}")
+          break
 
 def view_task(tasks):
     if not tasks:
             print("No tasks available.")
     else:
-        for index, item in enumerate(tasks, start=1):
-            status = "✅" if item["completed"] else "❌"
-            print(f"{index}. {item['task']} {status}")
-
+        display_tasks(tasks)
 def delete_task(tasks):
     if not tasks:
             print("No task available to delete.")
             return
     else:
-            print("Task")
-            for index,item in enumerate(tasks,start=1):
-                status = "✅" if item["completed"] else "❌"
-                print(f"{index}. {item['task']} {status}")
-            delete=int(input("Enter task number you have to delete:"))
-            if delete >= 1 and delete <= len(tasks):
-               deleted_task=tasks.pop(delete-1)
+         print("Task")
+         display_tasks(tasks)
+         number=get_task_number()
+         if number is None:
+             return
+         if 1 <= number <= len(tasks):
+               deleted_task=tasks.pop(number-1)
                print(f"Task '{deleted_task['task']}' deleted successfully.")
-            else:
+         else:
                 print("Invalid task number!")
 
 def mark_completed(tasks):
@@ -45,27 +78,30 @@ def mark_completed(tasks):
           print("No task is available")
           return
      else:
-          for index, item in enumerate(tasks, start=1):
-              status = "✅" if item["completed"] else "❌"
-              print(f"{index}. {item['task']} {status}")
-          completed=int(input("Enter the task you want mark completed:"))
-          if completed >=1 and completed <= len(tasks):
-               completed_task=tasks[completed-1]
-               tasks[completed-1]["completed"] = True
+          display_tasks(tasks)
+          number=get_task_number()
+          if number is None:
+              return
+          if 1 <= number <= len(tasks):
+               completed_task=tasks[number-1]
+               tasks[number-1]["completed"] = True
                print(f"Task '{completed_task['task']}' marked as completed.")
+          else:
+               print("Invalid task number!")
 
 def task_edit(tasks):
      if not tasks:
           print ("No task is available")
           return
      else:
-         for index,item in enumerate(tasks,start=1):
-            print(f"{index}.{item['task']}")
-     task_no=int(input("Enter the task to be edit:"))
-     if(task_no >=1 and task_no <= len(tasks)):
+         display_tasks(tasks)
+         number=get_task_number()
+         if number is None:
+             return
+     if 1 <= number <= len(tasks):
        edited_task=input("Edit name:")
-       old_name = tasks[task_no - 1]["task"]
-       tasks[task_no-1]["task"]=edited_task
+       old_name = tasks[number - 1]["task"]
+       tasks[number-1]["task"]=edited_task
 
        print(f"'{old_name}' updated to '{edited_task}'")
      else:
@@ -82,7 +118,8 @@ def optional():
      
 
 def main():
-    tasks = []
+    
+    tasks = load_task()
 
     while True:
               show_menu()
@@ -92,17 +129,23 @@ def main():
 
               if choice == '1':
                  add_task(tasks)
+                 save_task(tasks)  
               elif choice == '2':
                    view_task(tasks)
 
               elif choice == '3':
                    delete_task(tasks)
+                   save_task(tasks)  
         
               elif choice == '4':
                    mark_completed(tasks)
+                   save_task(tasks)  
+
         
               elif choice == '5':
                    task_edit(tasks)
+                   save_task(tasks)  
+                   
                    
               elif choice =='6':
                    exit_program()
@@ -110,4 +153,6 @@ def main():
         
               else:
                   optional()
+
+                
         
